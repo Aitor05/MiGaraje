@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17232b" id="themeColorMeta">
+  <meta name="description" content="Historial personal de arreglos y revisiones del coche.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mi Coche">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Mi Coche · Historial</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚙</div>
+        <div class="brand-copy"><h1>Mi Coche</h1><p><span class="offline-dot"></span> Tu historial, también sin conexión</p></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar tema" title="Cambiar tema"><span id="themeIcon">☼</span></button>
+        <button class="icon-btn" id="backupBtn" type="button" aria-label="Copias de seguridad" title="Copias de seguridad">⇧</button>
+        <button class="add-btn" id="addBtn" type="button"><span>＋</span><b>Añadir</b></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="vehicle-card" aria-label="Vehículo seleccionado">
+        <div class="vehicle-top"><span class="eyebrow">MI GARAJE</span><span class="vehicle-tag" id="vehicleTag">SIN VEHÍCULO</span></div>
+        <div class="vehicle-profile">
+          <div class="vehicle-photo-wrap"><img id="vehiclePhoto" class="vehicle-photo" alt="Foto del vehículo" hidden><div id="vehiclePhotoPlaceholder" class="vehicle-photo-placeholder">🚘</div></div>
+          <div class="vehicle-info"><h2 id="vehicleName">Añade tu primer vehículo</h2><p class="vehicle-sub" id="vehicleSubtitle">Crea una ficha para empezar a guardar su historial.</p><p class="vehicle-plate" id="vehiclePlate"></p></div>
+        </div>
+        <div class="vehicle-controls"><label class="vehicle-select-label" for="vehicleSelect">Vehículo activo</label><select id="vehicleSelect" aria-label="Seleccionar vehículo"><option value="">Sin vehículos</option></select><button class="vehicle-manage-btn" id="manageVehiclesBtn" type="button">Gestionar</button></div>
+        <div class="vehicle-stats">
+          <div><small>Últimos kilómetros registrados</small><strong id="currentKm">— km</strong></div>
+          <div><small>Arreglos y revisiones</small><strong id="totalCount">0</strong></div>
+        </div>
+      </section>
+
+      <section class="last-card" aria-labelledby="lastHeading">
+        <div class="last-label"><span class="last-indicator"></span><span id="lastHeading">Último arreglo</span></div>
+        <div id="lastMaintenance" class="empty-last">Todavía no has apuntado ningún arreglo o revisión.</div>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">LIBRO DEL COCHE</span><h2>Historial</h2></div>
+          <span id="recordsCount" class="count-pill">0 registros</span>
+        </div>
+        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar arreglos, piezas o notas…" autocomplete="off"></label>
+        <div class="filter-heading"><span>Filtrar por tipo</span><button id="clearFilters" type="button" class="clear-filter" hidden>Limpiar</button></div>
+        <div id="filterBar" class="filter-bar" role="group" aria-label="Filtrar por tipo de arreglo"></div>
+        <section id="maintenanceList" class="maintenance-list" aria-live="polite"></section>
+      </section>
+      <p class="privacy-note"><span>🔒</span> Tus datos se guardan en este dispositivo. No se envían a ningún servidor.</p>
+    </main>
+    <footer class="bottom-note"><span>MI COCHE</span><span>Un historial sencillo, siempre a mano.</span></footer>
+  </div>
+
+  <dialog id="entryDialog" class="dialog">
+    <form id="entryForm">
+      <header class="dialog-head">
+        <div><span class="eyebrow" id="formEyebrow">NUEVA INTERVENCIÓN</span><h2 id="formTitle">Añadir arreglo</h2><p>Se guarda en tu teléfono, incluso sin cobertura.</p></div>
+        <button type="button" class="close-btn" id="closeEntry" aria-label="Cerrar">×</button>
+      </header>
+      <input type="hidden" id="entryId">
+      <label>¿Qué le hiciste?
+        <input id="description" maxlength="100" required placeholder="Ej. Cambio de aceite y filtro">
+      </label>
+      <label>Tipo de arreglo
+        <select id="entryType">
+          <option value="Mantenimiento">Mantenimiento</option>
+          <option value="Aceite y filtros">Aceite y filtros</option>
+          <option value="Motor">Motor</option>
+          <option value="Frenos">Frenos</option>
+          <option value="Neumáticos">Neumáticos</option>
+          <option value="Suspensión y dirección">Suspensión y dirección</option>
+          <option value="Electricidad">Electricidad</option>
+          <option value="ITV y varios">ITV y varios</option>
+          <option value="Carrocería">Carrocería</option>
+          <option value="Otros">Otros</option>
+          <option value="__custom">＋ Crear tipo…</option>
+        </select>
+      </label>
+      <label id="customTypeWrap" class="hidden">Nombre del tipo
+        <input id="customType" maxlength="35" placeholder="Ej. Aire acondicionado">
+      </label>
+      <div class="form-grid">
+        <label>Fecha<input id="entryDate" type="date" required></label>
+        <label>Kilómetros<input id="entryKm" type="number" min="0" max="9999999" step="1" inputmode="numeric" required placeholder="113500"></label>
+      </div>
+      <label>Notas <span class="optional">(opcional)</span>
+        <textarea id="entryNotes" rows="3" maxlength="1500" placeholder="Piezas, taller, observaciones…"></textarea>
+      </label>
+      <p class="form-error" id="formError" role="alert"></p>
+      <footer class="dialog-actions">
+        <button type="button" class="danger-text" id="deleteEntry" hidden>Borrar arreglo</button>
+        <span class="action-spacer"></span>
+        <button type="button" class="secondary-btn" id="cancelEntry">Cancelar</button>
+        <button type="submit" class="primary-btn" id="saveEntry">Guardar arreglo</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="vehicleDialog" class="dialog">
+    <form id="vehicleForm">
+      <header class="dialog-head"><div><span class="eyebrow" id="vehicleFormEyebrow">TU GARAJE</span><h2 id="vehicleFormTitle">Añadir vehículo</h2><p>La ficha y su foto se guardan solo en este dispositivo.</p></div><button type="button" class="close-btn" id="closeVehicle" aria-label="Cerrar">×</button></header>
+      <input type="hidden" id="vehicleId">
+      <div class="photo-picker"><div class="photo-preview" id="photoPreview">🚘</div><div class="photo-picker-copy"><strong>Foto del vehículo</strong><span>Opcional. Se reduce para ocupar menos espacio.</span><label class="photo-select-btn">Elegir foto<input id="vehiclePhotoInput" type="file" accept="image/*"></label><button class="remove-photo-btn" id="removePhotoBtn" type="button" hidden>Quitar foto</button></div></div>
+      <label>Nombre para identificarlo<input id="vehicleDisplayName" maxlength="50" required placeholder="Ej. Mi Focus"></label>
+      <div class="form-grid"><label>Marca<input id="vehicleMake" maxlength="40" placeholder="Ford"></label><label>Modelo<input id="vehicleModel" maxlength="50" placeholder="Focus"></label></div>
+      <label>Versión / acabado <span class="optional">(opcional)</span><input id="vehicleVersion" maxlength="80" placeholder="Mk2 · 1.6 TDCi · Ghia"></label>
+      <div class="form-grid"><label>Año <span class="optional">(opcional)</span><input id="vehicleYear" type="number" min="1886" max="2100" placeholder="2005"></label><label>Matrícula <span class="optional">(opcional)</span><input id="vehiclePlateInput" maxlength="15" placeholder="1234 ABC" autocapitalize="characters"></label></div>
+      <label> Kilometraje actual <span class="optional">(opcional)</span><input id="vehicleOdometer" type="number" min="0" max="9999999" step="1" placeholder="113500"></label>
+      <p class="form-error" id="vehicleError" role="alert"></p>
+      <footer class="dialog-actions"><button type="button" class="danger-text" id="deleteVehicle" hidden>Eliminar vehículo</button><span class="action-spacer"></span><button type="button" class="secondary-btn" id="cancelVehicle">Cancelar</button><button type="submit" class="primary-btn">Guardar vehículo</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="manageVehiclesDialog" class="dialog">
+    <div class="dialog-head"><div><span class="eyebrow">TU GARAJE</span><h2>Gestionar vehículos</h2><p>Cada vehículo tiene su propio historial.</p></div><button type="button" class="close-btn" id="closeManageVehicles" aria-label="Cerrar">×</button></div>
+    <div id="vehicleManagerList" class="vehicle-manager-list"></div>
+    <button class="primary-btn full-btn" id="newVehicleBtn" type="button">＋ Añadir otro vehículo</button>
+  </dialog>
+
+  <dialog id="backupDialog" class="dialog">
+    <div class="dialog-head">
+      <div><span class="eyebrow">TUS DATOS</span><h2>Copias de seguridad</h2><p>Para conservar tu historial al cambiar de móvil.</p></div>
+      <button type="button" class="close-btn" id="closeBackup" aria-label="Cerrar">×</button>
+    </div>
+    <div class="backup-section">
+      <h3>Guardar una copia</h3>
+      <p>Descarga un archivo con tus vehículos, fotos e historiales. Guárdalo fuera del móvil para poder restaurarlo después.</p>
+      <button class="primary-btn full-btn" id="exportBtn" type="button">⇩ Exportar copia (.json)</button>
+    </div>
+    <div class="backup-section">
+      <h3>Restaurar en otro móvil</h3>
+      <p>Selecciona una copia anterior. Se combinarán vehículos e historiales; si coinciden identificadores, prevalecerá la copia.</p>
+      <label class="file-label">Seleccionar archivo JSON<input id="importInput" type="file" accept="application/json,.json"></label>
+      <p class="form-error" id="backupError" role="alert"></p>
+    </div>
+    <button class="danger-text clear-data" id="clearBtn" type="button">Borrar todos los datos de este dispositivo</button>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
