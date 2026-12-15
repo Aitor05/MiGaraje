@@ -199,9 +199,9 @@
   function openBackup(){$("backupError").textContent="";$("backupDialog").showModal();}
   $("backupBtn").addEventListener("click",openBackup); $("closeBackup").addEventListener("click",()=>$ ("backupDialog").close());
   $("exportBtn").addEventListener("click",()=>{
-    const payload={app:"Mi Coche",version:3,exportedAt:new Date().toISOString(),activeVehicleId,vehicles,entries};
+    const payload={app:"Mi Garaje",version:3,exportedAt:new Date().toISOString(),activeVehicleId,vehicles,entries};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download=`mi-coche-copia-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Copia descargada");
+    a.href=url;a.download=`mi-garaje-copia-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Copia descargada");
   });
   $("importInput").addEventListener("change",async event=>{
     const file=event.target.files?.[0];if(!file)return;
@@ -218,7 +218,7 @@
       const em=new Map(entries.map(e=>[e.id,e]));importedEntries.forEach(e=>em.set(e.id,e));entries=[...em.values()];
       if(data?.activeVehicleId&&vehicles.some(v=>v.id===data.activeVehicleId))activeVehicleId=data.activeVehicleId;else if(!activeVehicleId)activeVehicleId=vehicles[0]?.id||"";
       if(!persistAll())throw new Error("storage");render();$("backupDialog").close();toast(`Copia importada: ${importedVehicles.length} vehículos y ${importedEntries.length} registros`);
-    }catch{$("backupError").textContent="El archivo no es una copia válida de Mi Coche o contiene datos incompletos.";}
+    }catch{$("backupError").textContent="El archivo no es una copia válida de Mi Garaje o contiene datos incompletos.";}
     finally{event.target.value="";}
   });
   $("clearBtn").addEventListener("click",()=>{
