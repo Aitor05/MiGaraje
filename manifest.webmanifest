@@ -1,6 +1,6 @@
 {
-  "name": "Mi Coche – Historial de arreglos",
-  "short_name": "Mi Coche",
+  "name": "Mi Garaje",
+  "short_name": "Mi Garaje",
   "description": "Registro personal de arreglos y revisiones del coche.",
   "start_url": "./",
   "scope": "./",
